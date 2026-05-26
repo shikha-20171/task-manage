@@ -1,0 +1,356 @@
+:root {
+  color-scheme: light;
+  --bg: #f7f1e8;
+  --bg-secondary: #fffaf3;
+  --card: rgba(255, 250, 243, 0.9);
+  --card-strong: #ffffff;
+  --line: rgba(110, 88, 52, 0.14);
+  --text: #24190f;
+  --muted: #6d5a46;
+  --accent: #c55d3d;
+  --accent-deep: #8d3423;
+  --success: #25705a;
+  --warning: #aa7a10;
+  --shadow: 0 30px 80px rgba(74, 43, 13, 0.12);
+  --radius: 24px;
+  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  background:
+    radial-gradient(circle at top left, rgba(255, 179, 102, 0.28), transparent 30%),
+    radial-gradient(circle at 85% 15%, rgba(197, 93, 61, 0.18), transparent 28%),
+    linear-gradient(180deg, #fdf8ef 0%, #f5ecdf 100%);
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.shell {
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 32px 0 56px;
+}
+
+.hero {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: stretch;
+}
+
+.hero-copy,
+.hero-panel,
+.app-card,
+.task-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px);
+}
+
+.hero-copy {
+  padding: 36px;
+  background: linear-gradient(135deg, rgba(255, 249, 240, 0.92), rgba(255, 255, 255, 0.84));
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(197, 93, 61, 0.12);
+  color: var(--accent-deep);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.hero h1 {
+  margin: 18px 0 14px;
+  font-size: clamp(2.5rem, 5vw, 4.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+
+.hero p {
+  margin: 0;
+  max-width: 55ch;
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.hero-badges span,
+.status-pill {
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: rgba(36, 25, 15, 0.06);
+  color: var(--text);
+  font-size: 0.92rem;
+}
+
+.hero-panel {
+  padding: 28px;
+  background:
+    linear-gradient(180deg, rgba(36, 25, 15, 0.92), rgba(74, 42, 18, 0.92)),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.12), transparent);
+  color: #fff7ef;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-panel::after {
+  content: "";
+  position: absolute;
+  inset: auto -10% -30% auto;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 204, 128, 0.5), transparent 65%);
+}
+
+.hero-panel h2 {
+  margin: 0 0 12px;
+  font-size: 1.4rem;
+}
+
+.hero-panel p {
+  color: rgba(255, 247, 239, 0.76);
+}
+
+.metric-grid {
+  display: grid;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.metric {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.metric strong {
+  font-size: 1.5rem;
+}
+
+.app-grid {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 22px;
+  margin-top: 24px;
+}
+
+.app-card {
+  background: var(--card);
+  padding: 24px;
+}
+
+.app-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+
+.helper {
+  margin: 0 0 22px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.stack {
+  display: grid;
+  gap: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.field label {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  border: 1px solid rgba(110, 88, 52, 0.18);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 14px 16px;
+  color: var(--text);
+}
+
+.field textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.primary-button,
+.ghost-button,
+.status-button {
+  border: 0;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: transform 0.18s ease, opacity 0.18s ease, background 0.18s ease;
+}
+
+.primary-button,
+.status-button {
+  padding: 14px 18px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+  color: white;
+  font-weight: 700;
+}
+
+.primary-button:hover,
+.ghost-button:hover,
+.status-button:hover {
+  transform: translateY(-1px);
+}
+
+.ghost-button {
+  padding: 12px 14px;
+  background: rgba(36, 25, 15, 0.06);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.status-button.is-complete {
+  background: linear-gradient(135deg, var(--success), #184f40);
+}
+
+.signin-button {
+  width: 100%;
+}
+
+.session-card {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 20px;
+  background: rgba(36, 25, 15, 0.04);
+}
+
+.session-card strong {
+  font-size: 1rem;
+}
+
+.small {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.filter-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.task-list {
+  display: grid;
+  gap: 16px;
+}
+
+.task-card {
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.task-head,
+.task-meta,
+.task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.task-title {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.task-description {
+  margin: 12px 0 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.task-meta {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.task-actions {
+  margin-top: 18px;
+}
+
+.empty-state,
+.notice {
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: rgba(36, 25, 15, 0.05);
+  color: var(--muted);
+}
+
+.notice.error {
+  background: rgba(197, 93, 61, 0.12);
+  color: var(--accent-deep);
+}
+
+.notice.success {
+  background: rgba(37, 112, 90, 0.12);
+  color: var(--success);
+}
+
+@media (max-width: 960px) {
+  .hero,
+  .app-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
