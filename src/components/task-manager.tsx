@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { createTask, fetchTasks, fetchUsers, updateTaskStatus } from "@/lib/api";
-import { getSupabaseClient } from "@/lib/supabase";
+import { getSupabaseClient, hasSupabaseEnv } from "@/lib/supabase";
 import type { TaskRecord, TaskStatus, UserProfile } from "@/types";
 
 type Notice = {
@@ -16,6 +16,54 @@ const emptyDraft = {
   description: "",
   assigned_to: ""
 };
+
+const demoUsers: UserProfile[] = [
+  {
+    id: "demo-user-1",
+    email: "owner@taskflow.demo",
+    full_name: "Demo Owner",
+    avatar_url: null
+  },
+  {
+    id: "demo-user-2",
+    email: "teammate@taskflow.demo",
+    full_name: "Demo Teammate",
+    avatar_url: null
+  },
+  {
+    id: "demo-user-3",
+    email: "designer@taskflow.demo",
+    full_name: "Demo Designer",
+    avatar_url: null
+  }
+];
+
+const demoStorageKey = "taskflow-demo-tasks";
+
+function loadDemoTasks() {
+  if (typeof window === "undefined") {
+    return [] as TaskRecord[];
+  }
+
+  const stored = window.localStorage.getItem(demoStorageKey);
+  if (!stored) {
+    return [] as TaskRecord[];
+  }
+
+  try {
+    return JSON.parse(stored) as TaskRecord[];
+  } catch {
+    return [] as TaskRecord[];
+  }
+}
+
+function saveDemoTasks(tasks: TaskRecord[]) {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  window.localStorage.setItem(demoStorageKey, JSON.stringify(tasks));
+}
 
 function formatDisplayName(user: UserProfile | null | undefined) {
   if (!user) {
@@ -41,22 +89,30 @@ export function TaskManager() {
     () => (typeof window === "undefined" ? null : getSupabaseClient()),
     []
   );
+  const isSupabaseConfigured = hasSupabaseEnv();
+  const isDemoMode = !isSupabaseConfigured;
   const [session, setSession] = useState<Session | null>(null);
-  const [users, setUsers] = useState<UserProfile[]>([]);
-  const [tasks, setTasks] = useState<TaskRecord[]>([]);
-  const [draft, setDraft] = useState(emptyDraft);
-  const [loading, setLoading] = useState(true);
+  const [users, setUsers] = useState<UserProfile[]>(() =>
+    isDemoMode ? demoUsers : []
+  );
+  const [tasks, setTasks] = useState<TaskRecord[]>(() =>
+    isDemoMode ? loadDemoTasks() : []
+  );
+  const [draft, setDraft] = useState(() => ({
+    ...emptyDraft,
+    assigned_to: isDemoMode ? demoUsers[1]?.id || demoUsers[0]?.id || "" : ""
+  }));
+  const [loading, setLoading] = useState(!isDemoMode);
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
   const [filter, setFilter] = useState<"all" | TaskStatus>("all");
 
   useEffect(() => {
-    const bootstrap = async () => {
-      if (!supabase) {
-        setLoading(false);
-        return;
-      }
+    if (isDemoMode || !supabase) {
+      return;
+    }
 
+    const bootstrap = async () => {
       const {
         data: { session: currentSession }
       } = await supabase.auth.getSession();
@@ -80,9 +136,13 @@ export function TaskManager() {
     return () => {
       subscription.unsubscribe();
     };
-  }, [supabase]);
+  }, [isDemoMode, supabase]);
 
   useEffect(() => {
+    if (isDemoMode) {
+      return;
+    }
+
     const syncData = async () => {
       if (!session?.access_token) {
         setTasks([]);
@@ -111,7 +171,7 @@ export function TaskManager() {
     };
 
     void syncData();
-  }, [session]);
+  }, [isDemoMode, session]);
 
   const filteredTasks = useMemo(() => {
     if (filter === "all") {
@@ -132,8 +192,12 @@ export function TaskManager() {
 
   const signInWithGoogle = async () => {
     setNotice(null);
-    if (!supabase) {
-      setNotice({ kind: "error", text: "Supabase is not configured yet." });
+    if (!supabase || !isSupabaseConfigured) {
+      setNotice({
+        kind: "error",
+        text:
+          "Supabase is not configured yet. Add your public Supabase keys and restart the app."
+      });
       return;
     }
 
@@ -162,6 +226,41 @@ export function TaskManager() {
 
   const handleCreateTask = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (isDemoMode) {
+      const creator = demoUsers[0];
+      const assignee = demoUsers.find((user) => user.id === draft.assigned_to) ?? null;
+      const task: TaskRecord = {
+        id: `demo-${crypto.randomUUID()}`,
+        title: draft.title.trim(),
+        description: draft.description.trim() || null,
+        status: "open",
+        created_at: new Date().toISOString(),
+        completed_at: null,
+        created_by: creator.id,
+        assigned_to: draft.assigned_to,
+        creator,
+        assignee
+      };
+
+      if (!task.title) {
+        setNotice({ kind: "error", text: "Task title is required." });
+        return;
+      }
+
+      const nextTasks = [task, ...tasks];
+      setTasks(nextTasks);
+      saveDemoTasks(nextTasks);
+      setDraft({
+        ...emptyDraft,
+        assigned_to: draft.assigned_to
+      });
+      setNotice({
+        kind: "success",
+        text: "Demo task created successfully."
+      });
+      return;
+    }
 
     if (!session?.access_token) {
       setNotice({ kind: "error", text: "Please sign in first." });
@@ -195,6 +294,25 @@ export function TaskManager() {
   };
 
   const handleStatusChange = async (taskId: string, status: TaskStatus) => {
+    if (isDemoMode) {
+      const nextTasks = tasks.map((task) =>
+        task.id === taskId
+          ? {
+              ...task,
+              status,
+              completed_at: status === "completed" ? new Date().toISOString() : null
+            }
+          : task
+      );
+      setTasks(nextTasks);
+      saveDemoTasks(nextTasks);
+      setNotice({
+        kind: "success",
+        text: status === "completed" ? "Demo task completed." : "Demo task reopened."
+      });
+      return;
+    }
+
     if (!session?.access_token) {
       return;
     }
@@ -265,7 +383,7 @@ export function TaskManager() {
               handles the Google OAuth flow.
             </p>
 
-            {loading ? (
+            {isDemoMode ? null : loading ? (
               <div className="notice">Checking your session...</div>
             ) : session?.user ? (
               <div className="session-card">
@@ -342,7 +460,11 @@ export function TaskManager() {
                 </select>
               </div>
 
-              <button className="primary-button" disabled={submitting || !session?.user} type="submit">
+              <button
+                className="primary-button"
+                disabled={submitting || (!isDemoMode && !session?.user)}
+                type="submit"
+              >
                 {submitting ? "Creating..." : "Create task"}
               </button>
             </form>

@@ -1,6 +1,8 @@
 import type { TaskRecord, UserProfile } from "@/types";
 
-const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
+const apiBaseUrl =
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  (process.env.NODE_ENV === "development" ? "http://127.0.0.1:5000" : "");
 
 type RequestOptions = {
   accessToken: string;
@@ -56,4 +58,3 @@ export async function updateTaskStatus(
     body: payload
   });
 }
-
